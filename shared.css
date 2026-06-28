@@ -1,0 +1,54 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0F52A0;--blue-light:#1A6FD4;--blue-dark:#0A3972;--blue-50:#EBF3FF;
+  --green:#0D9E6E;--green-light:#13C48A;--green-50:#E6F7F2;
+  --amber:#D4880A;--amber-50:#FFF4E0;
+  --red:#C0392B;--red-50:#FDECEA;
+  --pink:#993356;--pink-50:#FBEAF0;
+  --gray-50:#F4F6FA;--gray-100:#E8ECF3;--gray-200:#D0D8E6;--gray-400:#8A97AA;--gray-600:#4A5568;
+  --white:#FFFFFF;--text:#0D1B2A;--text-muted:#5A6A7E;--text-hint:#9AAABB;
+  --border:#DDE4EE;--sidebar-w:220px;
+  --radius:10px;--radius-lg:14px;
+  --shadow:0 1px 4px rgba(15,82,160,.07);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--gray-50);display:flex;min-height:100vh;color:var(--text)}
+.sidebar{width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sidebar-brand{padding:20px 20px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.brand-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--blue),var(--blue-light));border-radius:9px;display:flex;align-items:center;justify-content:center}
+.brand-icon svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.brand-name{font-family:'Sora',sans-serif;font-weight:600;font-size:15px;color:var(--text)}
+.brand-name span{font-weight:400;color:var(--text-muted)}
+.nav{padding:12px 0;flex:1;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text-hint);padding:10px 20px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13.5px;color:var(--text-muted);cursor:pointer;transition:all .15s;border-left:3px solid transparent;text-decoration:none}
+.nav-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;flex-shrink:0}
+.nav-item:hover{background:var(--gray-50);color:var(--text)}
+.nav-item.active{background:var(--blue-50);color:var(--blue);border-left-color:var(--blue);font-weight:500}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue-50);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--blue)}
+.user-info .name{font-size:13px;font-weight:500;color:var(--text)}
+.user-info .role{font-size:11px;color:var(--text-hint)}
+.main{margin-left:var(--sidebar-w);flex:1;padding:28px 32px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.page-title{font-family:'Sora',sans-serif;font-size:22px;font-weight:600;color:var(--text)}
+.page-sub{font-size:13px;color:var(--text-muted);margin-top:2px}
+.top-actions{display:flex;gap:10px}
+.btn{padding:9px 18px;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:7px;border:none}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-light)}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text-muted)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-li{background:var(--blue-50);color:var(--blue)}
+.badge-em{background:var(--green-50);color:var(--green)}
+.badge-ig{background:var(--pink-50);color:var(--pink)}
+.badge-blog{background:var(--amber-50);color:var(--amber)}
+.badge-ap{background:var(--green-50);color:var(--green)}
+.badge-rev{background:var(--amber-50);color:var(--amber)}
+.badge-gen{background:var(--gray-100);color:var(--gray-600)}
+.badge-pub{background:#EEF2FF;color:#4338CA}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:var(--text)}

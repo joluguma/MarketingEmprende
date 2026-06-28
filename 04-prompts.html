@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentFlow AI — Biblioteca de prompts</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.filter-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.filter-btn{padding:7px 16px;border-radius:100px;font-size:13px;border:1.5px solid var(--border);background:#fff;color:var(--text-muted);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.filter-btn.active,.filter-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-50)}
+.prompt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prompt-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;transition:border-color .2s,box-shadow .2s;cursor:pointer;display:flex;flex-direction:column}
+.prompt-card:hover{border-color:var(--blue-light);box-shadow:0 4px 16px rgba(15,82,160,.1)}
+.p-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0}
+.p-icon svg{width:22px;height:22px;fill:none;stroke-width:1.8;stroke-linecap:round}
+.p-name{font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
+.p-desc{font-size:12.5px;color:var(--text-muted);line-height:1.5;flex:1;margin-bottom:12px}
+.p-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.p-status{font-size:11px;padding:3px 9px;border-radius:100px;font-weight:500}
+.status-active{background:var(--green-50);color:var(--green)}
+.status-draft{background:var(--amber-50);color:var(--amber)}
+.status-custom{background:var(--gray-100);color:var(--gray-600)}
+.p-time{font-size:11px;color:var(--text-hint);display:flex;align-items:center;gap:4px}
+.p-time svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.p-actions{display:flex;gap:8px;margin-top:auto}
+.btn-use{flex:1;padding:8px;border-radius:var(--radius);background:var(--blue);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.btn-use:hover{background:var(--blue-light)}
+.btn-edit{padding:8px 14px;border-radius:var(--radius);background:transparent;border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.btn-edit:hover{border-color:var(--blue);color:var(--blue)}
+.search-bar{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:9px 16px;margin-bottom:14px;max-width:340px}
+.search-bar svg{width:16px;height:16px;stroke:var(--text-hint);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.search-bar input{border:none;outline:none;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);width:100%}
+.search-bar input::placeholder{color:var(--text-hint)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><svg viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <div class="brand-name">ContentFlow <span>AI</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <a class="nav-item" href="02-dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <a class="nav-item" href="03-brand.html"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Marcas</a>
+    <a class="nav-item active" href="04-prompts.html"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Prompts</a>
+    <a class="nav-item" href="05-generator.html"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Generador IA</a>
+    <div class="nav-label">Flujo</div>
+    <a class="nav-item" href="06-kanban.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="5" height="15"/></svg>Revisión</a>
+    <a class="nav-item" href="07-calendar.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</a>
+    <a class="nav-item" href="#"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comentarios</a>
+    <a class="nav-item" href="08-reports.html"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reportes</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-row"><div class="avatar">AG</div><div class="user-info"><div class="name">Ana García</div><div class="role">Directora de marketing</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="top-bar">
+    <div><div class="page-title">Biblioteca de prompts</div><div class="page-sub">Plantillas listas para generar contenido con IA</div></div>
+    <div class="top-actions">
+      <button class="btn btn-primary"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nuevo prompt</button>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+    <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Buscar plantillas..."/></div>
+    <div class="filter-bar" style="margin:0">
+      <button class="filter-btn active">Todos</button>
+      <button class="filter-btn">Redes sociales</button>
+      <button class="filter-btn">Email</button>
+      <button class="filter-btn">Video</button>
+      <button class="filter-btn">Análisis</button>
+    </div>
+  </div>
+  <div class="prompt-grid">
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--blue-50)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div>
+      <div class="p-name">Post para LinkedIn</div>
+      <div class="p-desc">Genera posts profesionales optimizados para LinkedIn con formato de valor, storytelling o thought leadership.</div>
+      <div class="p-meta"><span class="p-status status-active">Activo</span><span class="badge badge-li">LinkedIn</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~5 min</span></div>
+      <div class="p-actions"><button class="btn-use" onclick="window.location='05-generator.html'">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--green-50)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+      <div class="p-name">Email corporativo</div>
+      <div class="p-desc">Redacta emails de alto impacto: newsletters, anuncios, onboarding, propuestas y seguimiento de ventas.</div>
+      <div class="p-meta"><span class="p-status status-active">Activo</span><span class="badge badge-em">Email</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~8 min</span></div>
+      <div class="p-actions"><button class="btn-use">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--pink-50)"><svg style="stroke:var(--pink)" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+      <div class="p-name">Imagen para campaña</div>
+      <div class="p-desc">Crea prompts detallados para generar imágenes con IA (Midjourney, DALL·E) alineadas a tu identidad visual.</div>
+      <div class="p-meta"><span class="p-status status-draft">Borrador</span><span class="badge badge-ig">Instagram</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~10 min</span></div>
+      <div class="p-actions"><button class="btn-use">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--amber-50)"><svg style="stroke:var(--amber)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+      <div class="p-name">Análisis de sentimiento</div>
+      <div class="p-desc">Clasifica comentarios y reseñas de clientes como positivos, neutros o negativos con acción sugerida.</div>
+      <div class="p-meta"><span class="p-status status-active">Activo</span><span class="badge badge-gen">Universal</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~3 min</span></div>
+      <div class="p-actions"><button class="btn-use">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--pink-50)"><svg style="stroke:var(--pink)" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>
+      <div class="p-name">Guion para Reels</div>
+      <div class="p-desc">Crea guiones atractivos para videos cortos de Instagram y TikTok con gancho, desarrollo y CTA.</div>
+      <div class="p-meta"><span class="p-status status-active">Activo</span><span class="badge badge-ig">Instagram</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~6 min</span></div>
+      <div class="p-actions"><button class="btn-use">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--gray-100)"><svg style="stroke:var(--gray-600)" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="p-name">Asistente de atención al cliente</div>
+      <div class="p-desc">Genera respuestas empáticas y consistentes para consultas frecuentes, reclamos y solicitudes de soporte.</div>
+      <div class="p-meta"><span class="p-status status-custom">Personalizado</span><span class="badge badge-gen">Universal</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~4 min</span></div>
+      <div class="p-actions"><button class="btn-use">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--blue-50)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+      <div class="p-name">Artículo de blog</div>
+      <div class="p-desc">Redacta artículos SEO-friendly con estructura H1/H2, introducción, desarrollo y conclusión.</div>
+      <div class="p-meta"><span class="p-status status-active">Activo</span><span class="badge badge-blog">Blog</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~15 min</span></div>
+      <div class="p-actions"><button class="btn-use">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card">
+      <div class="p-icon" style="background:var(--green-50)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div class="p-name">Reporte de campaña</div>
+      <div class="p-desc">Sintetiza resultados de campañas en textos ejecutivos para presentar a dirección o clientes.</div>
+      <div class="p-meta"><span class="p-status status-draft">Borrador</span><span class="badge badge-gen">Universal</span><span class="p-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>~12 min</span></div>
+      <div class="p-actions"><button class="btn-use">Usar plantilla →</button><button class="btn-edit">Editar</button></div>
+    </div>
+    <div class="prompt-card" style="border:2px dashed var(--border);background:var(--gray-50);align-items:center;justify-content:center;text-align:center;min-height:200px">
+      <div style="color:var(--text-hint);font-size:13px">
+        <svg style="width:32px;height:32px;stroke:var(--text-hint);fill:none;stroke-width:1.5;stroke-linecap:round;margin-bottom:10px;display:block;margin:0 auto 10px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Crear nuevo prompt personalizado
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+document.querySelectorAll('.filter-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active')})});
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentFlow AI — Flujo de revisión</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.kanban-wrap{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.kol{flex:0 0 200px;background:var(--gray-50);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.kol-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.kol-title{font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--text)}
+.kol-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.kol-count{background:#fff;border:1px solid var(--border);border-radius:100px;padding:2px 9px;font-size:11px;color:var(--text-muted);font-weight:500}
+.kcard{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;transition:box-shadow .2s,transform .15s;cursor:grab}
+.kcard:hover{box-shadow:0 4px 14px rgba(15,82,160,.1);transform:translateY(-1px)}
+.kcard-name{font-size:12.5px;font-weight:500;color:var(--text);line-height:1.4;margin-bottom:8px}
+.kcard-footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.kcard-meta{font-size:10px;color:var(--text-hint);display:flex;align-items:center;gap:4px}
+.kcard-meta svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.kcard-channel{margin-bottom:6px}
+.kcard-user{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-hint);margin-top:4px}
+.mini-avatar{width:18px;height:18px;border-radius:50%;background:var(--blue-50);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;color:var(--blue)}
+.add-card-btn{border:1.5px dashed var(--border);background:transparent;border-radius:10px;padding:8px;font-size:12px;color:var(--text-hint);cursor:pointer;text-align:center;transition:border-color .15s,color .15s;width:100%;font-family:'DM Sans',sans-serif}
+.add-card-btn:hover{border-color:var(--blue);color:var(--blue)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><svg viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <div class="brand-name">ContentFlow <span>AI</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <a class="nav-item" href="02-dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <a class="nav-item" href="03-brand.html"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Marcas</a>
+    <a class="nav-item" href="04-prompts.html"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Prompts</a>
+    <a class="nav-item" href="05-generator.html"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Generador IA</a>
+    <div class="nav-label">Flujo</div>
+    <a class="nav-item active" href="06-kanban.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="5" height="15"/></svg>Revisión</a>
+    <a class="nav-item" href="07-calendar.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</a>
+    <a class="nav-item" href="#"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comentarios</a>
+    <a class="nav-item" href="08-reports.html"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reportes</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-row"><div class="avatar">AG</div><div class="user-info"><div class="name">Ana García</div><div class="role">Directora de marketing</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="top-bar">
+    <div><div class="page-title">Flujo de revisión</div><div class="page-sub">Gestiona el estado de todas tus piezas de contenido</div></div>
+    <div class="top-actions">
+      <button class="btn btn-ghost"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Filtrar</button>
+      <button class="btn btn-primary" onclick="window.location='05-generator.html'"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nueva pieza</button>
+    </div>
+  </div>
+
+  <div class="kanban-wrap">
+    <!-- GENERADO -->
+    <div class="kol">
+      <div class="kol-head"><div style="display:flex;align-items:center;gap:6px"><div class="kol-dot" style="background:#8A97AA"></div><div class="kol-title">Generado</div></div><div class="kol-count">3</div></div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-li">LinkedIn</span></div>
+        <div class="kcard-name">Post sobre tendencias de IA para 2025</div>
+        <div class="kcard-user"><div class="mini-avatar">AG</div>Ana García</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 25</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-ig">Instagram</span></div>
+        <div class="kcard-name">Guion Reel — Cultura y valores corporativos</div>
+        <div class="kcard-user"><div class="mini-avatar">AG</div>Ana García</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 25</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-em">Email</span></div>
+        <div class="kcard-name">Análisis de comentarios clientes Q1 2025</div>
+        <div class="kcard-user"><div class="mini-avatar">AG</div>Ana García</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 24</div>
+      </div>
+      <button class="add-card-btn">+ Agregar pieza</button>
+    </div>
+    <!-- EN REVISIÓN -->
+    <div class="kol">
+      <div class="kol-head"><div style="display:flex;align-items:center;gap:6px"><div class="kol-dot" style="background:var(--amber)"></div><div class="kol-title">En revisión</div></div><div class="kol-count">2</div></div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-em">Email</span></div>
+        <div class="kcard-name">Newsletter mayo — Novedades sector tech</div>
+        <div class="kcard-user"><div class="mini-avatar" style="background:var(--green-50);color:var(--green)">LR</div>Luis Ramos</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 23</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-ig">Instagram</span></div>
+        <div class="kcard-name">Reels — Lanzamiento producto Q2</div>
+        <div class="kcard-user"><div class="mini-avatar" style="background:var(--green-50);color:var(--green)">LR</div>Luis Ramos</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 22</div>
+      </div>
+      <button class="add-card-btn">+ Agregar pieza</button>
+    </div>
+    <!-- APROBADO -->
+    <div class="kol">
+      <div class="kol-head"><div style="display:flex;align-items:center;gap:6px"><div class="kol-dot" style="background:var(--green)"></div><div class="kol-title">Aprobado</div></div><div class="kol-count">3</div></div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-li">LinkedIn</span></div>
+        <div class="kcard-name">Post aniversario — 10 años de la empresa</div>
+        <div class="kcard-user"><div class="mini-avatar" style="background:var(--pink-50);color:var(--pink)">MP</div>Marta Pérez</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 20</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-em">Email</span></div>
+        <div class="kcard-name">Bienvenida nuevos clientes — Onboarding</div>
+        <div class="kcard-user"><div class="mini-avatar" style="background:var(--pink-50);color:var(--pink)">MP</div>Marta Pérez</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 19</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-blog">Blog</span></div>
+        <div class="kcard-name">Guía: IA y productividad en equipos remotos</div>
+        <div class="kcard-user"><div class="mini-avatar" style="background:var(--pink-50);color:var(--pink)">MP</div>Marta Pérez</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>May 18</div>
+      </div>
+    </div>
+    <!-- PROGRAMADO -->
+    <div class="kol">
+      <div class="kol-head"><div style="display:flex;align-items:center;gap:6px"><div class="kol-dot" style="background:#4338CA"></div><div class="kol-title">Programado</div></div><div class="kol-count">2</div></div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-li">LinkedIn</span></div>
+        <div class="kcard-name">Post campaña verano — Tecnología al aire libre</div>
+        <div class="kcard-user"><div class="mini-avatar">AG</div>Ana García</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Jun 3 · 9:00 AM</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-em">Email</span></div>
+        <div class="kcard-name">Email oferta especial suscriptores</div>
+        <div class="kcard-user"><div class="mini-avatar">AG</div>Ana García</div>
+        <div class="kcard-meta"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Jun 5 · 8:00 AM</div>
+      </div>
+    </div>
+    <!-- PUBLICADO -->
+    <div class="kol">
+      <div class="kol-head"><div style="display:flex;align-items:center;gap:6px"><div class="kol-dot" style="background:var(--blue)"></div><div class="kol-title">Publicado</div></div><div class="kol-count">4</div></div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-li">LinkedIn</span></div>
+        <div class="kcard-name">Lanzamiento producto Q2 — Semana innovación</div>
+        <div class="kcard-user"><div class="mini-avatar">AG</div>Ana García</div>
+        <div class="kcard-meta" style="color:var(--green)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>98 likes · 12 comentarios</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-em">Email</span></div>
+        <div class="kcard-name">Newsletter abril — Resumen del mes</div>
+        <div class="kcard-user"><div class="mini-avatar" style="background:var(--green-50);color:var(--green)">LR</div>Luis Ramos</div>
+        <div class="kcard-meta" style="color:var(--green)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>42% apertura</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-ig">Instagram</span></div>
+        <div class="kcard-name">Reel equipo de trabajo — Behind the scenes</div>
+        <div class="kcard-user"><div class="mini-avatar" style="background:var(--pink-50);color:var(--pink)">MP</div>Marta Pérez</div>
+        <div class="kcard-meta" style="color:var(--green)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>1.2K reproducciones</div>
+      </div>
+      <div class="kcard">
+        <div class="kcard-channel"><span class="badge badge-blog">Blog</span></div>
+        <div class="kcard-name">Artículo: Automatización de marketing 2025</div>
+        <div class="kcard-user"><div class="mini-avatar">AG</div>Ana García</div>
+        <div class="kcard-meta" style="color:var(--green)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>320 lecturas</div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

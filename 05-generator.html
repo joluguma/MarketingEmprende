@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentFlow AI — Generador de contenido</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.gen-layout{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:#fff;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue-light)}
+.field input::placeholder,.field textarea::placeholder{color:var(--text-hint)}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A97AA' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.field textarea{height:64px;resize:vertical;line-height:1.5}
+.section-sep{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-hint);margin:14px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--gray-100)}
+.btn-generate{width:100%;padding:13px;background:linear-gradient(135deg,var(--blue-dark),var(--blue-light));border:none;border-radius:var(--radius);font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#fff;cursor:pointer;transition:opacity .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.btn-generate svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.btn-generate:hover{opacity:.9}
+.btn-generate.loading{opacity:.7;pointer-events:none}
+
+/* RIGHT SIDE */
+.editor-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ai-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-50);color:var(--blue);padding:4px 10px;border-radius:100px;font-size:11px;font-weight:600}
+.ai-badge::before{content:'✦';font-size:10px}
+.editor-area{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);min-height:220px;padding:16px;font-size:13.5px;line-height:1.7;color:var(--text);outline:none;transition:border-color .2s}
+.editor-area:focus{border-color:var(--blue-light)}
+.editor-area p{margin-bottom:10px}
+.editor-area ul{margin:8px 0 8px 18px}
+.editor-area ul li{margin-bottom:4px}
+.opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.opt-btn{padding:7px 10px;border-radius:var(--radius);border:1.5px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text-muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;justify-content:center}
+.opt-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.opt-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-50)}
+.action-row{display:flex;gap:8px;margin-top:12px}
+.btn-save-draft{flex:1;padding:10px;border-radius:var(--radius);border:1.5px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-save-draft svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.btn-send-review{flex:1.5;padding:10px;border-radius:var(--radius);background:var(--green);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-send-review svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.btn-send-review:hover{background:var(--green-light)}
+.char-count{font-size:11px;color:var(--text-hint);text-align:right;margin-top:4px}
+.quality-bar{background:var(--gray-100);border-radius:var(--radius);padding:10px 14px;margin:10px 0;display:flex;align-items:center;gap:10px}
+.q-label{font-size:12px;color:var(--text-muted);white-space:nowrap}
+.q-track{flex:1;height:6px;background:var(--gray-200);border-radius:3px;overflow:hidden}
+.q-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--green-light));transition:width .5s}
+.q-score{font-size:12px;font-weight:600;color:var(--green);min-width:36px;text-align:right}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><svg viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <div class="brand-name">ContentFlow <span>AI</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <a class="nav-item" href="02-dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <a class="nav-item" href="03-brand.html"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Marcas</a>
+    <a class="nav-item" href="04-prompts.html"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Prompts</a>
+    <a class="nav-item active" href="05-generator.html"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Generador IA</a>
+    <div class="nav-label">Flujo</div>
+    <a class="nav-item" href="06-kanban.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="5" height="15"/></svg>Revisión</a>
+    <a class="nav-item" href="07-calendar.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</a>
+    <a class="nav-item" href="#"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comentarios</a>
+    <a class="nav-item" href="08-reports.html"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reportes</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-row"><div class="avatar">AG</div><div class="user-info"><div class="name">Ana García</div><div class="role">Directora de marketing</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="top-bar">
+    <div><div class="page-title">Generador de contenido IA</div><div class="page-sub">Configura los parámetros y genera tu pieza con IA</div></div>
+  </div>
+  <div class="gen-layout">
+    <!-- LEFT: FORM -->
+    <div class="card">
+      <div class="section-sep">Configuración base</div>
+      <div class="field"><label>Marca</label><select><option>Acme Technologies S.A.S</option><option>+ Agregar marca</option></select></div>
+      <div class="field"><label>Plantilla de prompt</label><select><option>Post para LinkedIn</option><option>Email corporativo</option><option>Guion para Reels</option><option>Artículo de blog</option></select></div>
+      <div class="section-sep">Parámetros del contenido</div>
+      <div class="field"><label>Tema principal</label><input placeholder="Ej: Lanzamiento de nueva funcionalidad IA"/></div>
+      <div class="field"><label>Audiencia</label><input placeholder="Ej: Gerentes de TI, sector financiero"/></div>
+      <div class="field"><label>Objetivo del contenido</label><input placeholder="Ej: Generar interés y solicitudes de demo"/></div>
+      <div class="field"><label>CTA (llamada a la acción)</label><input placeholder="Ej: Visita el enlace en bio"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="field"><label>Tono</label><select><option>Profesional cercano</option><option>Formal</option><option>Inspirador</option></select></div>
+        <div class="field"><label>Longitud</label><select><option>Mediano (~200 p.)</option><option>Corto (~80 p.)</option><option>Largo (+350 p.)</option></select></div>
+      </div>
+      <div class="field"><label>Restricciones adicionales</label><textarea placeholder="Ej: No mencionar precios, evitar comparar con competencia..."></textarea></div>
+      <button class="btn-generate" id="genBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Generar contenido
+      </button>
+    </div>
+    <!-- RIGHT: EDITOR -->
+    <div class="card">
+      <div class="editor-header">
+        <div style="font-family:'Sora',sans-serif;font-size:13px;font-weight:600;color:var(--text)">Resultado generado</div>
+        <div class="ai-badge">Generado con IA</div>
+      </div>
+      <div class="editor-area" id="editor" contenteditable="true">
+        <p>🚀 <strong>Nos complace anunciar el lanzamiento de nuestra nueva solución de analítica empresarial.</strong></p>
+        <p>Después de meses de desarrollo junto a equipos de TI del sector financiero, hemos creado una herramienta que transforma datos complejos en decisiones claras y accionables.</p>
+        <ul>
+          <li>✅ Integración en menos de 48 horas</li>
+          <li>✅ Panel de control 100% personalizable</li>
+          <li>✅ Soporte dedicado desde el día 1</li>
+        </ul>
+        <p>¿Tu equipo toma decisiones basadas en datos? Visita el enlace en bio y solicita tu demo gratuita hoy.</p>
+        <p>#Innovación #FinTech #AnálisisDeDatos #Tecnología</p>
+      </div>
+      <div class="char-count" id="charCount">247 palabras · 1,412 caracteres</div>
+      <div class="quality-bar">
+        <span class="q-label">Consistencia de marca</span>
+        <div class="q-track"><div class="q-fill" style="width:91%"></div></div>
+        <span class="q-score">91%</span>
+      </div>
+      <div class="opt-grid">
+        <button class="opt-btn"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5.1"/></svg>Regenerar</button>
+        <button class="opt-btn"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Mejorar tono</button>
+        <button class="opt-btn"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="16" y2="18"/></svg>Más corto</button>
+        <button class="opt-btn"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Más persuasivo</button>
+        <button class="opt-btn"><svg viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>Otro canal</button>
+        <button class="opt-btn"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar</button>
+      </div>
+      <div class="action-row">
+        <button class="btn-save-draft"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>Guardar borrador</button>
+        <button class="btn-send-review" onclick="window.location='06-kanban.html'"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar a revisión →</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+document.getElementById('genBtn').addEventListener('click',function(){
+  this.classList.add('loading');
+  this.textContent='Generando...';
+  setTimeout(()=>{
+    this.classList.remove('loading');
+    this.innerHTML='<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Generar contenido';
+  },1800);
+});
+</script>
+</body>
+</html>

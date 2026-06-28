@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentFlow AI — Reportes y métricas</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:0 1px 4px rgba(15,82,160,.06)}
+.m-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.m-icon svg{width:18px;height:18px;stroke-width:1.8;stroke-linecap:round;fill:none}
+.m-val{font-family:'Sora',sans-serif;font-size:26px;font-weight:600;color:var(--text)}
+.m-lbl{font-size:12px;color:var(--text-muted);margin-top:3px}
+.m-trend{font-size:12px;margin-top:6px}
+.up{color:var(--green)}.warn{color:var(--amber)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.full-col{margin-bottom:20px}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:0 1px 4px rgba(15,82,160,.06)}
+.card-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:16px}
+.compare-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.c-label{width:120px;font-size:12px;color:var(--text-muted);flex-shrink:0}
+.c-track{flex:1;height:10px;background:var(--gray-100);border-radius:100px;overflow:hidden}
+.c-fill{height:100%;border-radius:100px;transition:width .6s}
+.c-val{font-size:12px;font-weight:600;min-width:48px;text-align:right}
+.donut-wrap{display:flex;gap:20px;align-items:center}
+.donut-svg{flex-shrink:0}
+.donut-legend{display:flex;flex-direction:column;gap:8px}
+.dl-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted)}
+.dl-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.dl-val{font-weight:600;color:var(--text);margin-left:auto}
+.bar-group{display:flex;align-items:flex-end;gap:8px;height:100px;margin-bottom:6px}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bar-body{width:100%;border-radius:6px 6px 0 0}
+.bar-lbl{font-size:10px;color:var(--text-hint);text-align:center}
+.bar-val{font-size:10px;font-weight:600;color:var(--text-muted)}
+.savings-highlight{background:linear-gradient(135deg,var(--blue-dark),var(--blue-light));border-radius:14px;padding:20px 24px;color:#fff;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.sh-label{font-size:14px;opacity:.8;margin-bottom:4px}
+.sh-val{font-family:'Sora',sans-serif;font-size:32px;font-weight:700}
+.sh-sub{font-size:12px;opacity:.65;margin-top:4px}
+.sh-right{text-align:right}
+.sh-right .s2{font-family:'Sora',sans-serif;font-size:22px;font-weight:600}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><svg viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <div class="brand-name">ContentFlow <span>AI</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <a class="nav-item" href="02-dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <a class="nav-item" href="03-brand.html"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Marcas</a>
+    <a class="nav-item" href="04-prompts.html"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Prompts</a>
+    <a class="nav-item" href="05-generator.html"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Generador IA</a>
+    <div class="nav-label">Flujo</div>
+    <a class="nav-item" href="06-kanban.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="5" height="15"/></svg>Revisión</a>
+    <a class="nav-item" href="07-calendar.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</a>
+    <a class="nav-item" href="#"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comentarios</a>
+    <a class="nav-item active" href="08-reports.html"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reportes</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-row"><div class="avatar">AG</div><div class="user-info"><div class="name">Ana García</div><div class="role">Directora de marketing</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="top-bar">
+    <div><div class="page-title">Reportes y métricas</div><div class="page-sub">Análisis de productividad y ROI de contenido — Mayo 2025</div></div>
+    <div class="top-actions">
+      <button class="btn btn-ghost"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar PDF</button>
+    </div>
+  </div>
+
+  <div class="savings-highlight">
+    <div><div class="sh-label">Tiempo ahorrado este mes</div><div class="sh-val">48.2 horas</div><div class="sh-sub">Equivale a 6 días laborales de trabajo manual</div></div>
+    <div class="sh-right"><div class="sh-label">Consistencia de marca promedio</div><div class="s2">91%</div><div class="sh-sub">↑ 3% vs mes anterior</div></div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="m-icon" style="background:var(--blue-50)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="m-val">186</div><div class="m-lbl">Piezas generadas este mes</div>
+      <div class="m-trend up">↑ 24% vs abril</div>
+    </div>
+    <div class="metric-card">
+      <div class="m-icon" style="background:var(--green-50)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div class="m-val">72%</div><div class="m-lbl">Tasa de aprobación</div>
+      <div class="m-trend up">↑ 8% vs mes anterior</div>
+    </div>
+    <div class="metric-card">
+      <div class="m-icon" style="background:var(--amber-50)"><svg style="stroke:var(--amber)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div class="m-val">7.4 min</div><div class="m-lbl">Tiempo promedio por pieza</div>
+      <div class="m-trend up">↓ 83% vs proceso manual</div>
+    </div>
+    <div class="metric-card">
+      <div class="m-icon" style="background:var(--pink-50)"><svg style="stroke:var(--pink)" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="m-val">3</div><div class="m-lbl">Usuarios activos</div>
+      <div class="m-trend warn">Equipo de marketing</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="card-title">Comparativo: proceso manual vs IA</div>
+      <div class="compare-row">
+        <span class="c-label">Post manual</span>
+        <div class="c-track"><div class="c-fill" style="width:78%;background:#DDE4EE"></div></div>
+        <span class="c-val" style="color:var(--text-muted)">67 min</span>
+      </div>
+      <div class="compare-row">
+        <span class="c-label">Post con IA</span>
+        <div class="c-track"><div class="c-fill" style="width:9%;background:var(--green)"></div></div>
+        <span class="c-val" style="color:var(--green)">8 min</span>
+      </div>
+      <div style="height:1px;background:var(--gray-100);margin:10px 0"></div>
+      <div class="compare-row">
+        <span class="c-label">Email manual</span>
+        <div class="c-track"><div class="c-fill" style="width:100%;background:#DDE4EE"></div></div>
+        <span class="c-val" style="color:var(--text-muted)">2.5 h</span>
+      </div>
+      <div class="compare-row">
+        <span class="c-label">Email con IA</span>
+        <div class="c-track"><div class="c-fill" style="width:17%;background:var(--green)"></div></div>
+        <span class="c-val" style="color:var(--green)">25 min</span>
+      </div>
+      <div style="height:1px;background:var(--gray-100);margin:10px 0"></div>
+      <div class="compare-row">
+        <span class="c-label">Blog manual</span>
+        <div class="c-track"><div class="c-fill" style="width:88%;background:#DDE4EE"></div></div>
+        <span class="c-val" style="color:var(--text-muted)">3 h</span>
+      </div>
+      <div class="compare-row">
+        <span class="c-label">Blog con IA</span>
+        <div class="c-track"><div class="c-fill" style="width:24%;background:var(--green)"></div></div>
+        <span class="c-val" style="color:var(--green)">50 min</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-title">Estado de piezas generadas</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="40" fill="none" stroke="var(--gray-100)" stroke-width="18"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#0D9E6E" stroke-width="18" stroke-dasharray="180.9 70.4" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#D4880A" stroke-width="18" stroke-dasharray="45.2 206.1" stroke-dashoffset="-180.9" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#C0392B" stroke-width="18" stroke-dasharray="25.1 226.2" stroke-dashoffset="-226.1" transform="rotate(-90 55 55)"/>
+          <text x="55" y="52" text-anchor="middle" font-family="Sora,sans-serif" font-size="16" font-weight="600" fill="var(--text)">186</text>
+          <text x="55" y="65" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="#8A97AA">piezas</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="dl-item"><div class="dl-dot" style="background:var(--green)"></div>Aprobadas<span class="dl-val">134 (72%)</span></div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--amber)"></div>En revisión<span class="dl-val">33 (18%)</span></div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--red)"></div>Rechazadas<span class="dl-val">19 (10%)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card full-col">
+    <div class="card-title">Canales más utilizados — últimas 4 semanas</div>
+    <div class="bar-group">
+      <div class="bar-item">
+        <div class="bar-val">74</div>
+        <div class="bar-body" style="height:74%;background:var(--blue);border-radius:6px 6px 0 0"></div>
+        <div class="bar-lbl">LinkedIn</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-val">58</div>
+        <div class="bar-body" style="height:58%;background:var(--green);border-radius:6px 6px 0 0"></div>
+        <div class="bar-lbl">Email</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-val">36</div>
+        <div class="bar-body" style="height:36%;background:var(--pink);border-radius:6px 6px 0 0"></div>
+        <div class="bar-lbl">Instagram</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-val">18</div>
+        <div class="bar-body" style="height:18%;background:var(--amber);border-radius:6px 6px 0 0"></div>
+        <div class="bar-lbl">Blog</div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
